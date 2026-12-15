@@ -53,7 +53,7 @@ class GroupServicesStepDef(
       testUtils.clearFeatureStore()
     }
     Given("the following features exists in the feature store") { dataTable: DataTable ->
-      val features = dataTable.asList(Feature::class.java)
+      val features = dataTable.asList(Feature::class.java).filterNotNull()
       testUtils.createFeatures(features)
     }
     When("the user requests for group {string}") { groupName: String ->

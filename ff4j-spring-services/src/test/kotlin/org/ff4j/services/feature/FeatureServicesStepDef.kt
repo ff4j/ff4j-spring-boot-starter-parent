@@ -56,7 +56,7 @@ class FeatureServicesStepDef(ff4j: FF4j, featureServices: FeatureServices) : En 
       testUtils.createFeatures(listOf(feature))
     }
     Given("the following features exists in the feature store") { dataTable: DataTable ->
-      val features = dataTable.asList(Feature::class.java)
+      val features = dataTable.asList(Feature::class.java).filterNotNull()
       testUtils.createFeatures(features)
     }
     When("the user requests for a feature by feature id as {string}") { featureUID: String ->

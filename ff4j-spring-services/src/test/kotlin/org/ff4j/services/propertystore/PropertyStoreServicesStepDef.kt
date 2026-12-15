@@ -48,7 +48,7 @@ class PropertyStoreServicesStepDef(ff4j: FF4j, propertyStoreServices: PropertySt
       testUtils.clearPropertyStore()
     }
     Given("the following properties exists in the property store") { dataTable: DataTable ->
-      dataTable.asList(PropertyPojo::class.java).map {
+      dataTable.asList(PropertyPojo::class.java).filterNotNull().map {
         testUtils.convertToPropertyModel(it)
       }.forEach { ff4j.createProperty(it) }
     }
@@ -58,7 +58,7 @@ class PropertyStoreServicesStepDef(ff4j: FF4j, propertyStoreServices: PropertySt
       ff4j.featureStore = proxy
     }
     Given("the following properties are cached") { dataTable: DataTable ->
-      dataTable.asList(PropertyPojo::class.java).map {
+      dataTable.asList(PropertyPojo::class.java).filterNotNull().map {
         testUtils.convertToPropertyModel(it)
       }.forEach { (ff4j.propertiesStore as FF4jCacheProxy).cacheManager.putProperty(it) }
     }

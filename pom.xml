@@ -77,6 +77,9 @@
     <ff4j.version>3.0.0</ff4j.version>
     <jackson-module-kotlin.version>3.3.0</jackson-module-kotlin.version>
     <kotlin.version>2.5.0</kotlin.version>
+    <cucumber.version>8.1.0</cucumber.version>
+    <jackson-module-kotlin.version>3.3.0</jackson-module-kotlin.version>
+    <kotlin.version>2.5.0</kotlin.version>
     <cucumber.version>7.34.4</cucumber.version>
     <junit-jupiter.version>6.1.3</junit-jupiter.version>
     <springdoc-openapi-starter.version>3.2.1</springdoc-openapi-starter.version>

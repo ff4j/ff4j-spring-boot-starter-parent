@@ -49,7 +49,7 @@ class MonitoringResourceStepDef(ff4j: FF4j, context: WebApplicationContext) : En
       testUtils.clearPropertyStore()
     }
     Given("the following properties exists in the property store") { dataTable: DataTable ->
-      dataTable.asList(PropertyPojo::class.java).map {
+      dataTable.asList(PropertyPojo::class.java).filterNotNull().map {
         testUtils.convertToPropertyModel(it)
       }.forEach { ff4j.createProperty(it) }
     }
@@ -57,7 +57,7 @@ class MonitoringResourceStepDef(ff4j: FF4j, context: WebApplicationContext) : En
       testUtils.clearFeatureStore()
     }
     Given("the following features exists in the feature store") { dataTable: DataTable ->
-      val features = dataTable.asList(Feature::class.java)
+      val features = dataTable.asList(Feature::class.java).filterNotNull()
       testUtils.createFeatures(features)
     }
     When("the user requests for a feature by {string} by {string} http method and content type as {string}") { uri: String, httpMethod: String, contentType: String ->

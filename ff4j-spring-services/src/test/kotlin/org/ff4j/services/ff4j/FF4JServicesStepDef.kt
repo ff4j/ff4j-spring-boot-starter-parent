@@ -56,11 +56,11 @@ class FF4JServicesStepDef(
       ff4j.authorizationsManager = null
     }
     Given("the following features exists in the feature store") { dataTable: DataTable ->
-      val features = dataTable.asList(Feature::class.java)
+      val features = dataTable.asList(Feature::class.java).filterNotNull()
       testUtils.createFeatures(features)
     }
     Given("the feature store has the following security information") { dataTable: DataTable ->
-      val authorizationsManagers = dataTable.asList(TestAuthorizationsManager::class.java)
+      val authorizationsManagers = dataTable.asList(TestAuthorizationsManager::class.java).filterNotNull()
       if (authorizationsManagers.size > 1) throw AssertionError("there should and can be only one AuthorizationManager")
       else ff4j.authorizationsManager = authorizationsManagers[0]
     }
@@ -115,8 +115,8 @@ class FF4JServicesStepDef(
       }.verifyComplete()
     }
     When("the user requests to check if the feature is flipped with feature uid as {string} and parameters") { featureUID: String, dataTable: DataTable ->
-      val map = HashMap(dataTable.asMap())
-      map.keys.forEach { map.replace(it, map[it]?.replace("or", "|")) }
+      val map = HashMap<String, String>()
+      dataTable.asMap().forEach { (k, v) -> if (k != null && v != null) map[k] = v.replace("or", "|") }
       try {
         actualResponse = ff4jServices.check(featureUID, map)
       } catch (throwable: Throwable) {
