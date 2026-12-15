@@ -58,11 +58,11 @@ class FF4JResourceStepDef(ff4j: FF4j, context: WebApplicationContext) : En {
       ff4j.authorizationsManager = null
     }
     Given("the following features exists in the feature store") { dataTable: DataTable ->
-      val features = dataTable.asList(Feature::class.java)
+      val features = dataTable.asList(Feature::class.java).filterNotNull()
       testUtils.createFeatures(features)
     }
     Given("the feature store has the following security information") { dataTable: DataTable ->
-      val authorizationsManagers = dataTable.asList(TestAuthorizationsManager::class.java)
+      val authorizationsManagers = dataTable.asList(TestAuthorizationsManager::class.java).filterNotNull()
       if (authorizationsManagers.size > 1) throw AssertionError("there should and can be only one AuthorizationManager")
       else ff4j.authorizationsManager = authorizationsManagers[0]
     }
@@ -75,7 +75,7 @@ class FF4JResourceStepDef(ff4j: FF4j, context: WebApplicationContext) : En {
       requestBodySpec.bodyValue(requestBody)
     }
     When("the user requests for a feature by {string} by {string} http method and content type as {string} and the following form param") { uri: String, httpMethod: String, contentType: String, dataTable: DataTable ->
-      val formParams = dataTable.asMap()
+      val formParams = dataTable.asMap().entries.mapNotNull { (k, v) -> if (k != null && v != null) k to v else null }.toMap()
       requestBodySpec = webTestClient.method(HttpMethod.valueOf(httpMethod))
         .uri { uriBuilder: UriBuilder -> buildUrl(uriBuilder, uri, formParams) }
         .contentType(MediaType.valueOf(contentType))

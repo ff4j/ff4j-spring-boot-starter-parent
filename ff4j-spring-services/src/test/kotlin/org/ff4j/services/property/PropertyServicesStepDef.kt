@@ -47,7 +47,7 @@ class PropertyServicesStepDef(ff4j: FF4j, propertyServices: PropertyServices) : 
       testUtils.clearPropertyStore()
     }
     Given("the following properties exists in the property store") { dataTable: DataTable ->
-      dataTable.asList(PropertyPojo::class.java).map {
+      dataTable.asList(PropertyPojo::class.java).filterNotNull().map {
         testUtils.convertToPropertyModel(it)
       }.forEach { ff4j.createProperty(it) }
     }
