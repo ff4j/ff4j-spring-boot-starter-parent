@@ -52,7 +52,7 @@ class FeatureStoreResourceStepDef(ff4j: FF4j, context: WebApplicationContext) : 
       testUtils.clearFeatureStore()
     }
     Given("the following features exists in the feature store") { dataTable: DataTable ->
-      val features = dataTable.asList(Feature::class.java)
+      val features = dataTable.asList(Feature::class.java).filterNotNull()
       testUtils.createFeatures(features)
     }
     Given("the feature store is cached") {
@@ -60,7 +60,7 @@ class FeatureStoreResourceStepDef(ff4j: FF4j, context: WebApplicationContext) : 
       ff4j.featureStore = proxy
     }
     Given("the following features are cached") { dataTable: DataTable ->
-      val features = dataTable.asList(Feature::class.java)
+      val features = dataTable.asList(Feature::class.java).filterNotNull()
       features.forEach {
         (ff4j.featureStore as FF4jCacheProxy).cacheManager.putFeature(it)
       }

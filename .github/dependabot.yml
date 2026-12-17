@@ -5,18 +5,33 @@ updates:
     schedule:
       interval: daily
     open-pull-requests-limit: 10
+    groups:
+      maven-minor-and-patch:
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch
     labels:
       - dependencies
       - automated
     commit-message:
-      prefix: "build: "
+      prefix: "build"
+    assignees:
+      - paul58914080
   - package-ecosystem: github-actions
-    directory: "/.github/"
+    directory: "/"
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    groups:
+      github-actions:
+        patterns:
+          - "*"
     labels:
       - ci
       - automated
     commit-message:
-      prefix: "ci: "
+      prefix: "ci"
+    assignees:
+      - paul58914080
