@@ -7,9 +7,9 @@
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
- * 
+ *
  *      http://www.apache.org/licenses/LICENSE-2.0
- * 
+ *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
@@ -22,6 +22,9 @@ package org.ff4j.spring.boot.autoconfigure.common
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.springdoc.core.properties.SpringDocConfigProperties
+import org.springframework.beans.factory.ObjectProvider
+import org.springframework.beans.factory.support.DefaultListableBeanFactory
+import org.springframework.mock.env.MockEnvironment
 
 /**
  * Plain unit tests (no Spring context) for the autoconfigure-common beans and properties.
@@ -78,34 +81,46 @@ class FF4JConfigurationUnitTest {
     val properties = FF4JConfigurationProperties(api = FF4JConfigurationProperties.Api("/custom"))
     val springDocProperties = SpringDocConfigProperties()
 
-    FF4JOpenApiConfiguration(properties, springDocProperties)
+    FF4JOpenApiConfiguration()
+      .ff4jOpenApiPathsExclusion(properties, providerOf(springDocProperties))
+      .afterPropertiesSet()
 
     assertThat(springDocProperties.pathsToExclude).containsExactly("/custom/**")
   }
 
   @Test
-  fun openApiLeavesPathsAloneWhenSpringDocEnabled() {
-    val properties = FF4JConfigurationProperties(
-      api = FF4JConfigurationProperties.Api("/custom", FF4JConfigurationProperties.SpringDoc(enabled = true))
-    )
-    val springDocProperties = SpringDocConfigProperties()
-    val before = springDocProperties.pathsToExclude
+  fun openApiExclusionIsNoOpWithoutSpringDocProperties() {
+    val properties = FF4JConfigurationProperties(api = FF4JConfigurationProperties.Api("/custom"))
 
-    FF4JOpenApiConfiguration(properties, springDocProperties)
-
-    assertThat(springDocProperties.pathsToExclude).isEqualTo(before)
+    FF4JOpenApiConfiguration()
+      .ff4jOpenApiPathsExclusion(properties, DefaultListableBeanFactory().getBeanProvider(SpringDocConfigProperties::class.java))
+      .afterPropertiesSet()
   }
 
   @Test
   fun groupedOpenApiMatchesFF4jContextPath() {
-    val properties = FF4JConfigurationProperties(
-      api = FF4JConfigurationProperties.Api("/custom", FF4JConfigurationProperties.SpringDoc(true, "grp"))
-    )
-    val springDocProperties = SpringDocConfigProperties()
+    val environment = MockEnvironment()
+      .withProperty("ff4j.api.context-path", "/custom")
+      .withProperty("ff4j.api.spring-doc.enabled", "true")
+      .withProperty("ff4j.api.spring-doc.group", "grp")
 
-    val groupedOpenApi = FF4JOpenApiConfiguration(properties, springDocProperties).groupApiEnabled(springDocProperties)
+    val groupedOpenApi = FF4JOpenApiConfiguration().groupApiEnabled(environment)
 
     assertThat(groupedOpenApi.group).isEqualTo("grp")
     assertThat(groupedOpenApi.pathsToMatch).containsExactly("/custom/**")
+  }
+
+  @Test
+  fun groupedOpenApiUsesDefaultsWhenNoPropertiesSet() {
+    val groupedOpenApi = FF4JOpenApiConfiguration().groupApiEnabled(MockEnvironment())
+
+    assertThat(groupedOpenApi.group).isEqualTo("ff4j")
+    assertThat(groupedOpenApi.pathsToMatch).containsExactly("/api/ff4j/**")
+  }
+
+  private fun providerOf(springDocProperties: SpringDocConfigProperties): ObjectProvider<SpringDocConfigProperties> {
+    val beanFactory = DefaultListableBeanFactory()
+    beanFactory.registerSingleton("springDocConfigProperties", springDocProperties)
+    return beanFactory.getBeanProvider(SpringDocConfigProperties::class.java)
   }
 }
