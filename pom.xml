@@ -78,7 +78,7 @@
     <jackson-module-kotlin.version>3.3.1</jackson-module-kotlin.version>
     <kotlin.version>2.5.0</kotlin.version>
     <cucumber.version>8.1.0</cucumber.version>
-    <jackson-module-kotlin.version>3.3.0</jackson-module-kotlin.version>
+    <jackson-module-kotlin.version>3.3.1</jackson-module-kotlin.version>
     <kotlin.version>2.5.0</kotlin.version>
     <cucumber.version>8.1.0</cucumber.version>
     <junit-jupiter.version>6.1.3</junit-jupiter.version>
